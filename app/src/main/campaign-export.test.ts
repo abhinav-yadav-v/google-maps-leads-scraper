@@ -2,7 +2,14 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_CSV_HEADERS, fileStem, leadsToCsv, writeCampaignCsv } from "./campaign-export";
+import {
+  CAMPAIGN_CSV_HEADERS,
+  fileStem,
+  leadsToCsv,
+  leadsToGeoJson,
+  writeCampaignCsv,
+  writeCampaignGeoJson,
+} from "./campaign-export";
 import { emptyEntry } from "./scraper/entry";
 
 const lead = (title: string, chunk: string) => ({
@@ -40,5 +47,45 @@ describe("writeCampaignCsv", () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cexp-")), "a", "b.csv");
     expect(writeCampaignCsv(file, [lead("X", "Chunk 1")])).toBe(file);
     expect(fs.readFileSync(file, "utf-8")).toContain("Chunk 1");
+  });
+});
+
+describe("leadsToGeoJson & writeCampaignGeoJson", () => {
+  it("writes valid RFC 7946 features with campaign_chunk and omits unlocated leads", () => {
+    const located = {
+      entry: {
+        ...emptyEntry(),
+        placeId: "ChIJ-sp",
+        title: "Imobiliária Centro",
+        latitude: -23.55052,
+        longitude: -46.633308,
+      },
+      chunk: "Centro",
+    };
+    const unlocated = lead("Sem Coordenada", "Norte");
+    const res = leadsToGeoJson([located, unlocated]);
+    expect(res.exported).toBe(1);
+    expect(res.skipped).toBe(1);
+
+    const parsed = JSON.parse(res.json) as {
+      type: string;
+      features: Array<{
+        id?: string;
+        geometry: { type: string; coordinates: [number, number] };
+        properties: Record<string, unknown>;
+      }>;
+    };
+    expect(parsed.type).toBe("FeatureCollection");
+    expect(parsed.features).toHaveLength(1);
+    expect(parsed.features[0]).toMatchObject({
+      id: "ChIJ-sp",
+      geometry: { type: "Point", coordinates: [-46.633308, -23.55052] },
+      properties: { name: "Imobiliária Centro", campaign_chunk: "Centro" },
+    });
+
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cexp-geo-")), "a", "b.geojson");
+    const written = writeCampaignGeoJson(file, [located, unlocated]);
+    expect(written).toEqual({ path: file, exported: 1, skipped: 1 });
+    expect(JSON.parse(fs.readFileSync(file, "utf-8")).features).toHaveLength(1);
   });
 });

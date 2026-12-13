@@ -4,7 +4,13 @@ import os from "os";
 import path from "path";
 import { emptyEntry, type Entry } from "../scraper/entry";
 import { leadSource, runExport } from "./export-runner";
-import { csvExporter, jsonExporter, ndjsonExporter } from "./exporters/file";
+import {
+  csvExporter,
+  geojsonExporter,
+  hasValidCoordinates,
+  jsonExporter,
+  ndjsonExporter,
+} from "./exporters/file";
 import { googleSheetsExporter, signJwt, spreadsheetId } from "./exporters/google-sheets";
 import { companyProperties, hubspotExporter } from "./exporters/hubspot";
 import { requestJson } from "./exporters/http";
@@ -113,6 +119,49 @@ describe("file exporters", () => {
       "Cafe 1",
       'Quote "and", comma',
     ]);
+  });
+
+  it("geojson writes an RFC 7946 FeatureCollection and omits invalid coordinates", async () => {
+    expect(hasValidCoordinates(-23.55052, -46.633308)).toBe(true);
+    expect(hasValidCoordinates(0, 0)).toBe(false);
+    expect(hasValidCoordinates(95, 10)).toBe(false);
+    expect(hasValidCoordinates(Number.NaN, 10)).toBe(false);
+
+    const mixed = [
+      entry(1, { latitude: -23.55052, longitude: -46.633308 }),
+      entry(2, { latitude: 0, longitude: 0 }),
+      entry(3, { latitude: 99, longitude: 10 }),
+      entry(4, { latitude: 25.2, longitude: 55.3 }),
+    ];
+    const file = path.join(dir, "a.geojson");
+    const r = await geojsonExporter.export(source(mixed), { config: {}, filePath: file });
+    expect(r.exported).toBe(2);
+
+    const fc = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+      type: string;
+      features: Array<{
+        type: string;
+        id?: string;
+        geometry: { type: string; coordinates: [number, number] };
+        properties: Record<string, unknown>;
+      }>;
+    };
+    expect(fc.type).toBe("FeatureCollection");
+    expect(fc.features).toHaveLength(2);
+    expect(fc.features[0]).toMatchObject({
+      type: "Feature",
+      id: "ChIJ1",
+      geometry: { type: "Point", coordinates: [-46.633308, -23.55052] },
+    });
+    expect(fc.features[0]!.properties).toHaveProperty("name", "Cafe 1");
+    expect(fc.features[0]!.properties).toHaveProperty("domain", "cafe1.com");
+
+    await geojsonExporter.export(source(mixed), { config: { full: true }, filePath: file });
+    const fullFc = JSON.parse(fs.readFileSync(file, "utf-8")) as typeof fc;
+    expect(fullFc.features[0]!.properties).toHaveProperty("webSite");
+
+    const viaRegistry = await runExport("geojson", source(mixed), { filePath: file });
+    expect(viaRegistry.exported).toBe(2);
   });
 });
 

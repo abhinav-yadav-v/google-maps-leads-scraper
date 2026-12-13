@@ -1,6 +1,7 @@
 /**
- * File exporters: CSV (the full 42-column format, Excel-friendly), JSON and
- * NDJSON. All stream from the checkpoint DB page by page.
+ * File exporters: CSV (the full 42-column format, Excel-friendly), JSON,
+ * NDJSON and GeoJSON (RFC 7946 FeatureCollection). All stream from the
+ * checkpoint DB page by page.
  */
 import fs from "fs";
 import { escapeCsvField } from "../../scraper/csv-writer";
@@ -104,4 +105,111 @@ export const ndjsonExporter: ExporterPlugin = {
   status: () => ({ available: true }),
   validate: () => null,
   export: (source, ctx) => streamToFile(source, ctx, { row: (e) => JSON.stringify(e) + "\n" }),
+};
+
+/**
+ * Whether (lat, lon) is a usable WGS 84 coordinate.
+ * Treats (0, 0) ("Null Island") as missing, since the parser defaults absent
+ * coordinates to 0.
+ */
+export function hasValidCoordinates(lat: number, lon: number): boolean {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lon >= -180 &&
+    lon <= 180 &&
+    !(lat === 0 && lon === 0)
+  );
+}
+
+export interface GeoJsonFeature {
+  type: "Feature";
+  id?: string;
+  geometry: {
+    type: "Point";
+    coordinates: [number, number];
+  };
+  properties: Record<string, unknown>;
+}
+
+/**
+ * Convert an Entry into an RFC 7946 GeoJSON Point Feature, or null when the
+ * entry has no valid coordinates.
+ */
+export function entryToGeoJsonFeature(
+  e: Entry,
+  full = false,
+  extraProperties?: Record<string, unknown>
+): GeoJsonFeature | null {
+  if (!hasValidCoordinates(e.latitude, e.longitude)) return null;
+  const id = e.placeId || e.dataId || undefined;
+  const base = (full ? e : toLead(e)) as unknown as Record<string, unknown>;
+  const properties = extraProperties ? { ...base, ...extraProperties } : base;
+  return {
+    type: "Feature",
+    ...(id ? { id } : {}),
+    geometry: {
+      type: "Point",
+      coordinates: [e.longitude, e.latitude],
+    },
+    properties,
+  };
+}
+
+export const geojsonExporter: ExporterPlugin = {
+  meta: {
+    id: "geojson",
+    kind: "exporter",
+    name: "GeoJSON file",
+    description:
+      "Georeferenced RFC 7946 FeatureCollection (WGS 84) for QGIS, Kepler.gl, PostGIS and GIS tools. Leads without valid coordinates are omitted.",
+    licence: "built-in",
+    platforms: ALL,
+  },
+  target: "file",
+  fileExtension: "geojson",
+  configFields: [
+    {
+      key: "full",
+      label: "Include every field (reviews, images, hours)",
+      type: "boolean",
+      default: false,
+    },
+  ],
+  status: () => ({ available: true }),
+  validate: () => null,
+  export: async (source, ctx) => {
+    if (!ctx.filePath) throw new Error("No destination file chosen.");
+    const out = fs.createWriteStream(ctx.filePath, { encoding: "utf-8" });
+    const write = async (chunk: string) => {
+      if (!out.write(chunk)) await new Promise<void>((r) => out.once("drain", () => r()));
+    };
+    const full = Boolean(ctx.config.full);
+    let seen = 0;
+    let exported = 0;
+    try {
+      await write('{\n"type": "FeatureCollection",\n"features": [\n');
+      for await (const batch of source.batches(1000)) {
+        if (ctx.signal?.aborted) throw new Error("Export cancelled");
+        let chunk = "";
+        for (const e of batch) {
+          seen++;
+          const feature = entryToGeoJsonFeature(e, full);
+          if (!feature) continue;
+          chunk += (exported > 0 ? ",\n" : "") + JSON.stringify(feature);
+          exported++;
+        }
+        if (chunk) await write(chunk);
+        ctx.onProgress?.(seen, source.total);
+      }
+      await write("\n]\n}\n");
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        out.end((err?: Error | null) => (err ? reject(err) : resolve()))
+      );
+    }
+    return { exported, location: ctx.filePath };
+  },
 };

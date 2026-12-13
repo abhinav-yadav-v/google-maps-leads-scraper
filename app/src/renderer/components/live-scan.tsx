@@ -5,7 +5,7 @@
  * stuck, and a timetable of what just happened.
  */
 import L from "leaflet";
-import { Download, Loader2, Pause, Play, Square, Table2, X } from "lucide-react";
+import { Download, Globe, Loader2, Pause, Play, Square, Table2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CircleMarker, Rectangle, Tooltip } from "react-leaflet";
 import { toast } from "sonner";
@@ -199,9 +199,11 @@ function statusLine(status: string, stopping: null | "pause" | "stop"): string {
 export function LiveScanPanel({
   onViewResults,
   onExport,
+  onExportGeoJson,
 }: {
   onViewResults: (jobId: string, name: string) => void;
   onExport: (jobId: string) => void;
+  onExportGeoJson: (jobId: string) => void;
 }) {
   const live = useLiveScan();
   const running = live.status === "running" || live.status === "pending";
@@ -486,7 +488,7 @@ export function LiveScanPanel({
         <Button
           variant="outline"
           size="sm"
-          className={boardButton}
+          className={cn(boardButton, "col-span-2")}
           disabled={leads === 0}
           onClick={() => onViewResults(jobId, live.jobName)}
         >
@@ -500,6 +502,15 @@ export function LiveScanPanel({
           onClick={() => onExport(jobId)}
         >
           <Download /> Export CSV
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className={boardButton}
+          disabled={leads === 0}
+          onClick={() => onExportGeoJson(jobId)}
+        >
+          <Globe /> Export GeoJSON
         </Button>
       </div>
     </aside>

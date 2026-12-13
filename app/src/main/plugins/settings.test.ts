@@ -131,6 +131,7 @@ describe("registry", () => {
       [
         "camoufox",
         "csv",
+        "geojson",
         "google-sheets",
         "hubspot",
         "impit",

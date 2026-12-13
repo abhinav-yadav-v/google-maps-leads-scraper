@@ -395,6 +395,14 @@ export interface ApiInterface {
     duplicatesRemoved: number;
     outsideArea: number;
   } | null>;
+  /** Asks where to save GeoJSON; null when cancelled. */
+  exportCampaignGeoJson(id: string): Promise<{
+    path: string;
+    count: number;
+    skipped: number;
+    duplicatesRemoved: number;
+    outsideArea: number;
+  } | null>;
   startScrape(req: ScrapeRequest): Promise<Job>;
   createCampaign(req: CampaignRequest): Promise<{ campaignId: string; jobs: Job[] }>;
   listCampaigns(): Promise<CampaignSummary[]>;

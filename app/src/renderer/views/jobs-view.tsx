@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Download,
   Eye,
+  Globe,
   Group,
   Loader2,
   Map as MapIcon,
@@ -42,7 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useDeleteJob, useExportJob, useJobs } from "@/hooks/use-jobs";
+import { useDeleteJob, useExportJob, useExportJobGeoJson, useJobs } from "@/hooks/use-jobs";
 import { campaignStatus, chunkProgress, groupJobs, type JobRow } from "@/lib/campaign-groups";
 import { openJob, REASON_LABEL } from "@/lib/live-scan";
 import { api, type Job, type JobSummary } from "@/lib/wails";
@@ -103,6 +104,7 @@ export function JobsView({ onNavigate }: { onNavigate: (view: View) => void }) {
   const { data: jobs, isLoading, refetch, isFetching } = useJobs(true);
   const deleteJob = useDeleteJob();
   const exportJob = useExportJob();
+  const exportJobGeoJson = useExportJobGeoJson();
   const [resultsJob, setResultsJob] = useState<Job | null>(null);
   const [healthJob, setHealthJob] = useState<Job | null>(null);
   const [reviewsTracked, setReviewsTracked] = useState<number | null>(null);
@@ -311,6 +313,13 @@ export function JobsView({ onNavigate }: { onNavigate: (view: View) => void }) {
               onClick={() => exportJob.mutate(job.id)}
             >
               <Download className="h-3.5 w-3.5" />
+            </IconButton>
+            <IconButton
+              title="Export GeoJSON"
+              disabled={!hasLeads || exportJobGeoJson.isPending}
+              onClick={() => exportJobGeoJson.mutate(job.id)}
+            >
+              <Globe className="h-3.5 w-3.5" />
             </IconButton>
             <IconButton title="Delete job" danger onClick={() => handleDelete(job.id)}>
               <Trash2 className="h-3.5 w-3.5" />
