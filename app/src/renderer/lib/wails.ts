@@ -105,6 +105,7 @@ export const api = {
   getCampaignDetails: (id: string): Promise<CampaignDetailsInfo | null> =>
     callApi((a) => a.getCampaignDetails(id)),
   exportCampaign: (id: string) => callApi((a) => a.exportCampaign(id)),
+  exportCampaignGeoJson: (id: string) => callApi((a) => a.exportCampaignGeoJson(id)),
   createCampaign: (req: CampaignRequest): Promise<{ campaignId: string; jobs: Job[] }> =>
     callApi((a) => a.createCampaign(req)),
   listCampaigns: (): Promise<CampaignSummary[]> => callApi((a) => a.listCampaigns()),

@@ -4,7 +4,7 @@
  * with a reason, so a stale setting can never stop a job from starting.
  */
 import { BROWSER_ENGINES, patchrightChrome } from "./browser-engines";
-import { csvExporter, jsonExporter, ndjsonExporter } from "./exporters/file";
+import { csvExporter, geojsonExporter, jsonExporter, ndjsonExporter } from "./exporters/file";
 import { googleSheetsExporter } from "./exporters/google-sheets";
 import { hubspotExporter } from "./exporters/hubspot";
 import { webhookExporter } from "./exporters/webhook";
@@ -25,6 +25,7 @@ export const EXPORTERS: readonly ExporterPlugin[] = [
   csvExporter,
   jsonExporter,
   ndjsonExporter,
+  geojsonExporter,
   webhookExporter,
   hubspotExporter,
   googleSheetsExporter,

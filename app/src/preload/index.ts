@@ -13,6 +13,7 @@ const api: ApiInterface = {
   createCampaignFromArea: (req) => ipcRenderer.invoke("campaign:createFromArea", req),
   getCampaignDetails: (id) => ipcRenderer.invoke("campaign:details", id),
   exportCampaign: (id) => ipcRenderer.invoke("campaign:export", id),
+  exportCampaignGeoJson: (id) => ipcRenderer.invoke("campaign:exportGeoJson", id),
   createCampaign: (req) => ipcRenderer.invoke("campaign:create", req),
   listCampaigns: () => ipcRenderer.invoke("campaign:list"),
   pauseCampaign: (id) => ipcRenderer.invoke("campaign:pause", id),

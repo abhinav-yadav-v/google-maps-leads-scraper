@@ -7,7 +7,7 @@
  * how that chunk is doing.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Loader2, Pause, Play, Search, Square, Upload } from "lucide-react";
+import { Download, Globe, Loader2, Pause, Play, Search, Square, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Circle, GeoJSON, MapContainer, TileLayer, useMap } from "react-leaflet";
 import { toast } from "sonner";
@@ -289,6 +289,24 @@ export function CampaignsView() {
     }
   };
 
+  const exportGeoJson = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const r = await api.exportCampaignGeoJson(selected);
+      if (r) {
+        const skippedNote = r.skipped > 0 ? `, ${r.skipped} without coordinates omitted` : "";
+        toast.success(
+          `Exported ${r.count} GeoJSON features (${r.duplicatesRemoved} duplicates removed, ${r.outsideArea} outside the area left out${skippedNote})`
+        );
+      }
+    } catch (err) {
+      toast.error(message(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // What the map shows: the selected campaign, else the plan being made.
   const view = useMemo(() => {
     if (selected && details.data) {
@@ -435,6 +453,14 @@ export function CampaignsView() {
               )}
               <Button size="sm" disabled={busy || sel.leads === 0} onClick={() => void exportCsv()}>
                 <Download className="h-3 w-3" /> Export CSV
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy || sel.leads === 0}
+                onClick={() => void exportGeoJson()}
+              >
+                <Globe className="h-3 w-3" /> Export GeoJSON
               </Button>
             </div>
           </section>

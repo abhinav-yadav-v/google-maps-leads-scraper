@@ -54,6 +54,16 @@ export function useExportJob() {
   });
 }
 
+export function useExportJobGeoJson() {
+  return useMutation({
+    mutationFn: (id: string) => api.exportWith(id, "geojson"),
+    onSuccess: (res) => {
+      if (res) toast.success(`Exported ${res.exported} features: ${res.location}`);
+    },
+    onError: (err) => toast.error(`GeoJSON export failed: ${err}`),
+  });
+}
+
 export function useStartScrape() {
   const queryClient = useQueryClient();
   return useMutation({

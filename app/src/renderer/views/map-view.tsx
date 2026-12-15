@@ -16,7 +16,7 @@ import {
   ScrapeConfigPanel,
   type ScrapeFormState,
 } from "@/components/scrape-config-panel";
-import { useExportJob, useJobs, useStartScrape } from "@/hooks/use-jobs";
+import { useExportJob, useExportJobGeoJson, useJobs, useStartScrape } from "@/hooks/use-jobs";
 import { trackJob, useLiveScan } from "@/lib/live-scan";
 import { api } from "@/lib/wails";
 import { formFromJob } from "@/lib/job-form";
@@ -93,6 +93,7 @@ export function MapView(_props: MapViewProps) {
   const palette = useMapPalette();
   const liveActive = live.jobId !== null;
   const exportJob = useExportJob();
+  const exportJobGeoJson = useExportJobGeoJson();
   const [resultsFor, setResultsFor] = useState<{ id: string; name: string } | null>(null);
 
   // The live board docks beside the map and changes its width: tell Leaflet.
@@ -294,6 +295,7 @@ export function MapView(_props: MapViewProps) {
         <LiveScanPanel
           onViewResults={(id, name) => setResultsFor({ id, name })}
           onExport={(id) => exportJob.mutate(id)}
+          onExportGeoJson={(id) => exportJobGeoJson.mutate(id)}
         />
       )}
 

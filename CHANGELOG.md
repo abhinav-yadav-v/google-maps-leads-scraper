@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **GeoJSON export** — Built-in RFC 7946 (`WGS 84`) GeoJSON exporter for jobs, campaigns, auto-export and MCP, with **Export GeoJSON** buttons in New Scrape, Jobs and Campaigns. Leads without valid coordinates are omitted from GeoJSON output.
+
 ### Fixed
 - **Resuming a job shows its settings.** Opening or resuming a job from Jobs left the New Scan form empty (with the default Dubai centre). The form now fills with what the job was started with: name, keywords, centre, radius, strategy, language and the rest.
 - **macOS updates.** Checking for updates on a Mac downloaded the new version and then failed with "did not pass validation: code has no resources". The builds are not code-signed, and macOS refuses to install an unsigned update. The app now says a new version is available and opens its download page, so you replace the app yourself.

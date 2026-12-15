@@ -16,7 +16,7 @@ import { hasSystemChrome } from "./scraper/browser";
 import { JobIdSchema } from "./schemas";
 import { buildJob } from "./jobs-service";
 import { CampaignService } from "./campaign-service";
-import { fileStem, writeCampaignCsv } from "./campaign-export";
+import { fileStem, writeCampaignCsv, writeCampaignGeoJson } from "./campaign-export";
 import { searchBoundaries } from "./geo-search";
 import { AreaCampaignStartSchema, CampaignStartSchema, GroupJobsSchema } from "./schemas";
 import { CampaignStore } from "./store/campaigns";
@@ -364,6 +364,31 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
     return {
       path: filePath,
       count: merged.leads.length,
+      duplicatesRemoved: merged.duplicatesRemoved,
+      outsideArea: merged.outsideArea,
+    };
+  });
+  ipcMain.handle("campaign:exportGeoJson", async (_e, id: string) => {
+    const win = getWindow();
+    if (!win) return null;
+    const details = campaigns.details(String(id));
+    if (!details) throw new Error("Campaign not found");
+    const merged = campaigns.mergedLeads(String(id));
+    if (merged.leads.length === 0) throw new Error("No leads to export yet");
+    const { filePath } = await dialog.showSaveDialog(win, {
+      title: "Export campaign as GeoJSON",
+      defaultPath: `${fileStem(details.summary.name)}.geojson`,
+      filters: [
+        { name: "GeoJSON Files", extensions: ["geojson"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+    });
+    if (!filePath) return null;
+    const { exported, skipped } = writeCampaignGeoJson(filePath, merged.leads);
+    return {
+      path: filePath,
+      count: exported,
+      skipped,
       duplicatesRemoved: merged.duplicatesRemoved,
       outsideArea: merged.outsideArea,
     };
