@@ -55,4 +55,6 @@ Nothing on the page is invented. Each claim has a source in this repository:
 - **Strategies and CSV columns (`#spec`)** — `app/src/main/scraper/strategy.ts`, `grid.ts` (`planBaseTiles`,
   `cellSizeKmForZoom`) and `CSV_HEADERS` in `app/src/main/scraper/entry.ts`; the *Full place pages* and *Monitor reviews*
   options are in `scrape-config-panel.tsx`.
+- **The GeoJSON export** — `app/src/main/plugins/exporters/file.ts` (`geojsonExporter`, `hasValidCoordinates`,
+  `entryToGeoJsonFeature`) and `app/src/main/campaign-export.ts`; the format is RFC 7946, `EPSG:4326` (WGS 84).
 - **The first-launch commands** — `README.md`, "Installation troubleshooting".

@@ -33,7 +33,7 @@ Each scraped business includes 30+ data points:
 | **Streaming pipeline** | Leads are enriched by parallel workers while scanning continues, so the first leads arrive in seconds |
 | **HTTP-first website enrichment** | Emails from mailto, text, JSON-LD and Cloudflare-protected addresses; phones, socials, contact and team pages; email domains checked for MX records; browser fallback only for JavaScript-only sites |
 | **Optional full place pages** | Owner, review snippets and rating breakdown (slower), plus review monitoring across runs |
-| **Exports** | Paged results view with filters; CSV export with Excel-friendly UTF-8 |
+| **Exports** | Paged results view with filters; CSV export with Excel-friendly UTF-8; GeoJSON (RFC 7946, WGS 84) for QGIS, Kepler.gl, PostGIS and other map tools |
 
 ### Resilience & anti-detection
 
@@ -56,7 +56,7 @@ Every swappable piece is a plugin with its licence and platforms declared, and S
 |------|---------|
 | **HTTP client** | Node fetch (default) · **impit** (Chrome TLS impersonation, bundled) |
 | **Browser engine** | **Chrome via Patchright** (default) · Camoufox (Firefox, one-click download inside the app with a progress bar) |
-| **Exporter** | CSV · JSON · NDJSON · Webhook (HMAC-signed) · HubSpot · Google Sheets. Any of them can run automatically when a job completes |
+| **Exporter** | CSV · JSON · NDJSON · GeoJSON (RFC 7946, WGS 84) · Webhook (HMAC-signed) · HubSpot · Google Sheets. Any of them can run automatically when a job completes |
 | **AI agents (MCP)** | The app serves MCP on `127.0.0.1` with a token: agents can find and filter leads, export them, and start, pause or stop scans. Claude Desktop can use a read-and-export stdio server |
 
 Connect Claude Code to the running app (Settings → Plugins → AI agents copies this with your token):
@@ -73,5 +73,6 @@ claude mcp add --transport http google-maps-leads http://127.0.0.1:7823/mcp \
 | **Cross-platform** | Windows (x64), macOS (Intel + Apple Silicon), Linux (AppImage) |
 | **Interactive map** | Pick the centre by clicking, drag the marker, see coverage and the tile grid in Leaflet |
 | **Dark / light theme** | System-aware toggle, applied to the map's own marks as well |
+| **Run health summary** | A data-quality report for any job: missing phones and websites, duplicates, unfinished leads and a completeness score ([details](HEALTH-SUMMARY.md)) |
 | **Update check** | Checks GitHub Releases. Windows and Linux install updates in the background. On macOS the builds are not code-signed, so the app tells you a new version is available and opens its download page; you replace the app yourself |
 
