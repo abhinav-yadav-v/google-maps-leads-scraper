@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **GeoJSON export** — Built-in RFC 7946 (`WGS 84`) GeoJSON exporter for jobs, campaigns, auto-export and MCP, with **Export GeoJSON** buttons in New Scrape, Jobs and Campaigns. Leads without valid coordinates are omitted from GeoJSON output.
+- **Run Health Summary** — A data-quality report for any job: missing phones and websites, duplicates, unfinished leads and a completeness score. Shown in the data health panel in the Jobs view.
 
 ### Fixed
 - **Resuming a job shows its settings.** Opening or resuming a job from Jobs left the New Scan form empty (with the default Dubai centre). The form now fills with what the job was started with: name, keywords, centre, radius, strategy, language and the rest.

@@ -38,6 +38,8 @@ A real run: `cafes in Dubai`, 2.5 km, Quick strategy gave **224 unique leads, 88
 - **Knows why a tile failed.** Each search is classified (ok, empty, consent, 429, CAPTCHA, block page, network) and the job pauses and resumes itself when Google pushes back.
 - **Real browser fingerprint.** Uses your installed Google Chrome through Patchright (a patched Playwright that drops the usual automation leaks), with an optional Chrome-TLS HTTP client (impit) that needs no browser process.
 - **Campaigns for whole cities.** Outline a place, see the chunk count and time estimate before anything starts, and export one de-duplicated CSV.
+- **GeoJSON for map tools.** Export a job or a campaign as RFC 7946 GeoJSON (WGS 84) and open it straight in QGIS, Kepler.gl, PostGIS or Leaflet.
+- **A health check for every job.** See how complete a run is: missing phones and websites, duplicates, unfinished leads and a completeness score. [Run Health Summary](docs/HEALTH-SUMMARY.md).
 - **Plugins, not hard-coded choices.** HTTP client, browser engine and exporters are swappable, and Settings → Plugins only offers what runs on your machine.
 - **Optional MCP server.** Agents such as Claude Code can drive it through [Model Context Protocol](https://modelcontextprotocol.io). Off by default.
 
@@ -78,7 +80,7 @@ Still stuck? See the full [installation troubleshooting guide](docs/INSTALL-TROU
 2. Type one or more keywords, one per line (for example `cafes in Dubai`).
 3. Click the map to set the centre, and choose a radius.
 4. Pick a strategy (see below) and press **Start scan**. The plate at the bottom shows how many tile searches it will make before you start.
-5. When it finishes, open **Results** and press **Export CSV**.
+5. When it finishes, open **Results** and press **Export CSV**, or **Export GeoJSON** for a file you can drop onto a map.
 
 A job you pause, or one that is interrupted, resumes from the last tile it finished.
 
@@ -107,14 +109,14 @@ One scan is one circle. To cover a city or a larger area, use a **campaign**: on
 
 ![Campaigns view: plan a city, follow its chunks on one map](assets/screen-campaigns.png)
 
-A running campaign on one map: each circle is a chunk, coloured by its state. The card shows completed, paused and cancelled chunks, the leads and emails found so far, and the coverage of planned tiles, with Resume all, Cancel and Export CSV.
+A running campaign on one map: each circle is a chunk, coloured by its state. The card shows completed, paused and cancelled chunks, the leads and emails found so far, and the coverage of planned tiles, with Resume all, Cancel, Export CSV and Export GeoJSON.
 
 ![A campaign in progress: chunks on the map, coverage and export](assets/screen-campaign-running.png)
 
 1. Open **Campaigns**, give it a name and keywords.
 2. Type a place (its outline comes from OpenStreetMap) or load a GeoJSON file, and check the outline on the map.
 3. The app shows how many chunks it needs, how many tile searches that is and roughly how long it would take, before anything starts. Press **Start campaign**.
-4. Follow every chunk on one map, check the **coverage** (including full tiles that could not be split finer, where businesses may be missing), pause or resume them all, and export **one CSV** with each business once, only those inside the outline.
+4. Follow every chunk on one map, check the **coverage** (including full tiles that could not be split finer, where businesses may be missing), pause or resume them all, and export **one CSV** (or **one GeoJSON**) with each business once, only those inside the outline.
 
 You can also group scans you already made: in **Jobs**, tick two or more and press **Group as campaign**. **Ungroup** takes them apart again; nothing is started or stopped, and your leads are kept.
 
@@ -130,9 +132,19 @@ Every swappable part is a plugin with its licence and platforms declared. **Sett
 |------|---------|
 | **Browser engine** | Chrome via Patchright (default) · Camoufox (Firefox, downloaded in-app with a progress bar) |
 | **HTTP client** | Node fetch (default) · impit (Chrome TLS and HTTP/2 fingerprint, bundled) |
-| **Exporters** | CSV (43 columns, Excel-friendly UTF-8) · JSON · NDJSON · Webhook (HMAC-signed) · HubSpot · Google Sheets |
+| **Exporters** | CSV (43 columns, Excel-friendly UTF-8) · JSON · NDJSON · GeoJSON (RFC 7946, WGS 84) · Webhook (HMAC-signed) · HubSpot · Google Sheets |
 | **Automation** | Any exporter can run automatically when a job completes |
 | **AI agents** | MCP server on `127.0.0.1` with a bearer token · stdio server for Claude Desktop and Cursor (read and export only) |
+
+### GeoJSON, ready for map tools
+
+Press **Export GeoJSON** on a job, a campaign or the live scan panel and every lead becomes a point on a map.
+
+![An exported campaign opened in QGIS: 614 leads as points](assets/geojson-in-qgis.jpg)
+
+The file is a standard [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946) `FeatureCollection` in WGS 84 (`EPSG:4326`), with the place ID as the feature ID and the lead's fields as properties, so QGIS, Kepler.gl, PostGIS, GeoPandas and Leaflet all read it as-is. A campaign export keeps the chunk name in `campaign_chunk`. Leads with no usable coordinates are left out, so no stray points land at `0, 0` in the Atlantic.
+
+Nothing is uploaded and no new dependency was added: the exporter ships with the app. This feature was contributed by [Jessé Burlamaque](https://github.com/jesseburlamaque) in [PR #47](https://github.com/userisaziz/google-maps-leads-scraper/pull/47).
 
 ## Use it from an AI agent (optional)
 
@@ -196,7 +208,7 @@ Other open-source Google Maps scrapers exist. This table compares features as ea
 | Agent skill | Yes | Yes | — | — |
 | Docker | Yes (on `main`) | Yes | — | Yes |
 | Export CSV / JSON | Yes / Yes | Yes / Yes | CSV, Excel | Yes / Yes |
-| Export NDJSON, webhook, HubSpot, Google Sheets | Yes | — | — | — |
+| Export NDJSON, GeoJSON, webhook, HubSpot, Google Sheets | Yes | — | — | — |
 | Emails from business websites | Yes | Yes | Yes | Yes |
 | Reviews | Yes | Yes | Mentioned | Yes |
 | Proxy support | Yes | Yes | — | Yes |
@@ -234,6 +246,7 @@ Run the tests with `npm test`, and typecheck, lint or package with the scripts i
 - [Architecture](docs/ARCHITECTURE.md): how it is built, where your data lives, the project layout
 - [Plugins and MCP plan](docs/PLUGINS_PLAN.md): the design, and measured results
 - [Campaigns](docs/CAMPAIGNS_PLAN.md): how city-wide scans work and their limits
+- [Run Health Summary](docs/HEALTH-SUMMARY.md): the per-job data-quality report
 - [Installation troubleshooting](docs/INSTALL-TROUBLESHOOTING.md): the macOS, Windows and Linux first-launch warnings
 - [Building and testing](docs/BUILDING.md)
 - [Website and releases](docs/WEBSITE-AND-RELEASES.md)
@@ -243,6 +256,10 @@ Run the tests with `npm test`, and typecheck, lint or package with the scripts i
 ## Support
 
 The app is free and open source. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/azizadnan3p) to support development.
+
+## Credits
+
+- [Jessé Burlamaque](https://github.com/jesseburlamaque) — the GeoJSON export for jobs and campaigns, contributed in [PR #47](https://github.com/userisaziz/google-maps-leads-scraper/pull/47).
 
 ## License
 

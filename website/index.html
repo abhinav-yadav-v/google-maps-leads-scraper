@@ -686,7 +686,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <section id="inventory" data-8b-section="inventory" aria-labelledby="inventory-title">
   <div class="inv-head">
     <h1 class="m-text-3" id="inventory-title">Every business in an area, tile by tile.</h1>
-    <p class="m-text">Google answers one search with about a hundred places and then stops. This app splits the area into a grid and asks again, cell by cell, until the map you drew is empty. What you keep is one CSV.</p>
+    <p class="m-text">Google answers one search with about a hundred places and then stops. This app splits the area into a grid and asks again, cell by cell, until the map you drew is empty. What you keep is one CSV, or one GeoJSON file of points for a map.</p>
     <div class="inv-cta"><a class="m-btn" href="#team"><span class="m-btn__label">Download free</span><span class="m-btn__dot" aria-hidden="true"></span></a><a class="m-link" href="#offices">See the four windows</a></div>
     <figure class="inv-hero-img"><img src="https://raw.githubusercontent.com/userisaziz/google-maps-leads-scraper/main/assets/screen-scrape.jpg" width="1500" height="1000" decoding="async" alt="The New Scrape window: a dashed circle over a map of Dubai filled with a grid of blue cells, a keyword panel on the left, and a dark plate reading 569 tile searches and an estimate of 1,138 to 5,690 leads"></figure>
   </div>
@@ -698,7 +698,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <li class="inv-item" style="--inventory-shift: -.12"><span class="rule"></span><div class="inv-row"><h3 class="m-text-8">Emails, from their sites</h3><p class="m-text">For every website it finds, the app looks for a mailto link and a contact page. Switch that off and it visits nothing but Google.</p></div></li>
     <li class="inv-item" style="--inventory-shift: .24"><span class="rule"></span><div class="inv-row"><h3 class="m-text-8">One row per business</h3><p class="m-text">Overlapping cells find the same café twice. The place ID decides: 5,200 results in one run came out as 223 rows.</p></div></li>
     <li class="inv-item" style="--inventory-shift: .1"><span class="rule"></span><div class="inv-row"><h3 class="m-text-8">Written down as it goes</h3><p class="m-text">Every tile, place and keyword plan is committed the moment it finishes. Pause, quit or crash and Resume starts at the next tile, not at the beginning.</p></div></li>
-    <li class="inv-item" style="--inventory-shift: -.05"><span class="rule"></span><div class="inv-row"><h3 class="m-text-8">One CSV, yours</h3><p class="m-text">Export the columns you want. Nothing leaves your machine: the data sits in <span class="m-code">~/.gmaps-scraper</span>, which Settings opens for you.</p></div></li>
+    <li class="inv-item" style="--inventory-shift: -.05"><span class="rule"></span><div class="inv-row"><h3 class="m-text-8">CSV or GeoJSON, yours</h3><p class="m-text">Export the columns you want, or the same leads as GeoJSON points for QGIS and other map tools. Nothing leaves your machine: the data sits in <span class="m-code">~/.gmaps-scraper</span>, which Settings opens for you.</p></div></li>
   </ul>
 </section>
 
@@ -751,7 +751,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         </li>
         <li class="off-cell">
           <figure class="off-frame"><img src="https://raw.githubusercontent.com/userisaziz/google-maps-leads-scraper/main/assets/screen-jobs.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt="The Jobs window: a table of eleven runs with their start time, status, leads, emails, tile progress and keywords"></figure>
-          <p class="off-caption m-text-4"><b>Jobs</b><span>Leads, emails and tiles per run</span><span class="off-change">Each row opens on the map, the results table, a CSV, or a delete.</span></p>
+          <p class="off-caption m-text-4"><b>Jobs</b><span>Leads, emails and tiles per run</span><span class="off-change">Each row opens on the map, the results table, a CSV, a GeoJSON file, or a delete.</span></p>
         </li>
         <li class="off-cell">
           <figure class="off-frame"><img src="https://raw.githubusercontent.com/userisaziz/google-maps-leads-scraper/main/assets/screen-settings.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt="The Settings window: theme choice, browser detection, a list of advice on avoiding blocks, and a button to open the data folder"></figure>
@@ -784,7 +784,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <section id="spec" data-8b-section="spec" aria-labelledby="spec-title">
   <div class="spec-head">
     <h2 class="m-text-3" id="spec-title" data-8b-motion="settle" style="--settle-delay: 0s">Four strategies, forty-two columns.</h2>
-    <p class="m-text" data-8b-motion="settle" style="--settle-delay: 0.06s">The strategy decides how finely the area is cut and how much each search reads. The CSV holds one row per business, with every column below, whichever ones you choose to keep.</p>
+    <p class="m-text" data-8b-motion="settle" style="--settle-delay: 0.06s">The strategy decides how finely the area is cut and how much each search reads. The CSV holds one row per business, with every column below, whichever ones you choose to keep. The same leads export as GeoJSON points, if a map is what you need.</p>
   </div>
 
   <h3 class="spec-sub m-text-7">Strategies &middot; cell width at 25&deg;N</h3>
@@ -970,7 +970,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </ol>
 </section>
 
-<!-- faq: five questions a downloader would actually ask (native details) -->
+<!-- faq: nine questions a downloader would actually ask (native details) -->
 <section id="faq" data-8b-section="faq" aria-labelledby="faq-title">
   <div class="faq-grid">
     <div class="faq-head">
@@ -981,6 +981,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>Do I need an API key or a Google account?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">Neither. The app asks the same place pages your own browser asks, through the Google Chrome already installed on this machine &mdash; it prefers your Chrome, falls back to Chromium, and never invents a user agent to hide behind. There is no key because there is no service of ours to bill you for.</p></details>
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>Is this allowed?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">Automated access to Google Maps is against their terms, so the honest answer is that a block is your risk to carry, not a problem we can promise away. The listings themselves are public. What you do with an email address afterwards &mdash; cold outreach especially &mdash; is governed by your own country&rsquo;s marketing law, and that part is yours to check before you send.</p></details>
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>What does it write on my machine?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">One folder: <span class="m-code">~/.gmaps-scraper</span>, holding jobs.db, scan.db, reviews.db, telemetry.db, identities and the exports. The telemetry file only counts how often each page selector hit, so the Settings screen can tell you when Google changed its markup; it stays on disk. Network traffic goes to Google Maps, to the business websites it opens looking for an email, and to GitHub when it checks for a newer release.</p></details>
+      <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>Can I get the leads as a map?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">Yes. Export GeoJSON writes one point per business with its coordinates, in the standard RFC 7946 format on WGS 84, so QGIS, Kepler.gl, PostGIS or any Leaflet map reads it as it stands. Leads with no usable coordinates are left out, so the file holds no stray points at 0, 0.</p></details>
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>Why did my job stop by itself?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">Because stopping is the useful behaviour. Every search is classified &mdash; ok, empty, consent wall, 429, CAPTCHA, block page, parse error, network &mdash; a 429 honours its own Retry-After, and after repeated blocks the job pauses and resumes itself in twenty to sixty minutes rather than hammering Google from the same address. The reason is printed under the paused job, in words.</p></details>
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>The Mac app says it is damaged. What do I do?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">Nothing is wrong with the app. macOS blocks unsigned downloads until the quarantine flag is cleared. Drag the app to Applications, then double-click <span class="m-code">Fix Damaged App.command</span> in the disk image. It clears the flag on that one app and changes nothing else. If macOS refuses the script, right-click it and choose Open.</p></details>
       <details class="faq-item"><summary><span class="rule" data-8b-motion="rule"></span><span>Windows says it protected my PC. What do I do?</span><span class="plus" aria-hidden="true"></span></summary><p class="faq-answer m-text">This is the SmartScreen warning that the app is unsigned, not that it is unsafe. On the dialog, click <span class="m-code">More info</span>, then <span class="m-code">Run anyway</span>. The installer then runs as normal.</p></details>
@@ -1035,7 +1036,7 @@ xattr -cr "/Applications/Google Maps Leads Scraper.app"</code></pre>
 <footer id="footer" data-8b-section="footer">
   <div class="ft-top">
     <a class="ft-logo" href="#inventory" aria-label="Google Maps Leads Scraper, back to the top"><b>Google Maps</b> <span>Leads Scraper</span></a>
-    <p class="m-text-7">A desktop app that walks an area tile by tile, keeps every tile&rsquo;s answer in a local database and hands you one CSV. No dashboard, no seat, no login screen.</p>
+    <p class="m-text-7">A desktop app that walks an area tile by tile, keeps every tile&rsquo;s answer in a local database and hands you one CSV, or one GeoJSON file for a map. No dashboard, no seat, no login screen.</p>
   </div>
   <span class="rule" data-8b-motion="rule"></span>
   <div class="ft-cols">
